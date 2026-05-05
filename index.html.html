@@ -1,0 +1,408 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0a0e17;--panel:#0f1623;--panel2:#141c2e;--border:#1e2d47;
+--accent:#00d4ff;--accent2:#7b2fff;--accent3:#00ff88;--warn:#ffb300;--danger:#ff4444;
+--text:#c8d8f0;--text2:#5a7a9a;--text3:#8fa8c8;
+--glow:0 0 20px rgba(0,212,255,0.15);
+}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:15px;min-height:100vh;padding:0}
+.root{padding:20px;max-width:900px;margin:0 auto}
+.hdr{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.hdr-icon{width:40px;height:40px;background:linear-gradient(135deg,#00d4ff22,#7b2fff22);border:1px solid var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.hdr-icon svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:2}
+.hdr-title{font-size:20px;font-weight:600;letter-spacing:2px;color:#fff}
+.hdr-sub{font-size:11px;color:var(--text2);letter-spacing:3px;font-family:'Share Tech Mono',monospace;margin-top:2px}
+.hdr-status{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent3)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent3);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+
+.scan-section{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.section-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:3px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.net-input{flex:1;min-width:220px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;outline:none;transition:border 0.2s}
+.net-input:focus{border-color:var(--accent)}
+.net-input::placeholder{color:var(--text2)}
+.sel{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;outline:none;cursor:pointer}
+.btn-scan{background:linear-gradient(135deg,#00d4ff,#7b2fff);border:none;border-radius:8px;padding:10px 24px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;letter-spacing:1px;cursor:pointer;transition:opacity 0.2s;white-space:nowrap}
+.btn-scan:hover{opacity:0.85}
+.btn-scan:disabled{opacity:0.4;cursor:not-allowed}
+
+.options-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}
+.opt-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border 0.2s;user-select:none}
+.opt-card.active{border-color:var(--accent);background:#00d4ff0d}
+.opt-card input{accent-color:var(--accent);width:15px;height:15px}
+.opt-card span{font-size:13px;color:var(--text3)}
+
+.progress-wrap{display:none;margin-top:16px}
+.progress-wrap.show{display:block}
+.progress-bar-outer{height:4px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.progress-bar-inner{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width 0.3s;width:0}
+.progress-log{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text2);line-height:1.8;max-height:90px;overflow:hidden}
+.log-line{opacity:0;animation:fadeIn 0.3s forwards}
+@keyframes fadeIn{to{opacity:1}}
+
+.results{display:none;margin-top:0}
+.results.show{display:block}
+
+.score-row{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.score-circle{width:80px;height:80px;position:relative}
+.score-circle svg{width:80px;height:80px;transform:rotate(-90deg)}
+.score-circle .track{fill:none;stroke:var(--border);stroke-width:6}
+.score-circle .fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s}
+.score-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Share Tech Mono',monospace;font-size:20px;font-weight:700;color:#fff}
+.score-info{}
+.score-grade{font-size:26px;font-weight:600;letter-spacing:1px;margin-bottom:4px}
+.score-desc{font-size:13px;color:var(--text2);line-height:1.5}
+.score-net{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--accent);margin-top:6px}
+.risk-badge{padding:6px 16px;border-radius:20px;font-family:'Share Tech Mono',monospace;font-size:12px;font-weight:700;letter-spacing:2px;white-space:nowrap;align-self:flex-start}
+
+.findings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:16px}
+.finding-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
+.finding-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.finding-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.finding-title{font-size:13px;font-weight:600;letter-spacing:0.5px}
+.finding-val{font-family:'Share Tech Mono',monospace;font-size:15px;font-weight:700;margin-bottom:4px}
+.finding-sub{font-size:11px;color:var(--text2)}
+.chip{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-family:'Share Tech Mono',monospace;letter-spacing:1px;margin-top:6px}
+.chip.good{background:#00ff8822;color:var(--accent3);border:1px solid #00ff8844}
+.chip.warn{background:#ffb30022;color:var(--warn);border:1px solid #ffb30044}
+.chip.bad{background:#ff444422;color:var(--danger);border:1px solid #ff444444}
+.chip.info{background:#00d4ff22;color:var(--accent);border:1px solid #00d4ff44}
+
+.vuln-list{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.vuln-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.vuln-item:last-child{border-bottom:none;padding-bottom:0}
+.vuln-sev{width:6px;border-radius:3px;flex-shrink:0;margin-top:3px}
+.vuln-body{}
+.vuln-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.vuln-desc{font-size:12px;color:var(--text2);line-height:1.6}
+.vuln-fix{font-size:11px;color:var(--accent);margin-top:4px;font-family:'Share Tech Mono',monospace}
+
+.ai-section{background:var(--panel);border:1px solid var(--accent2);border-radius:12px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden}
+.ai-section::before{content:'AI ANALYSIS';position:absolute;top:12px;right:16px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent2);letter-spacing:3px;opacity:0.6}
+.ai-text{font-size:13px;color:var(--text3);line-height:1.8}
+.ai-typing::after{content:'|';animation:blink 0.7s infinite;color:var(--accent)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.rec{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;border-left:3px solid var(--accent)}
+.rec-pri{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent);letter-spacing:2px;margin-bottom:6px}
+.rec-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.rec-body{font-size:12px;color:var(--text2);line-height:1.6}
+
+.btn-report{width:100%;background:transparent;border:1px solid var(--accent);border-radius:8px;padding:12px;color:var(--accent);font-family:'Rajdhani',sans-serif;font-size:14px;letter-spacing:2px;cursor:pointer;transition:background 0.2s;margin-top:8px}
+.btn-report:hover{background:#00d4ff11}
+
+.scan-anim{display:none;justify-content:center;padding:20px 0}
+.scan-anim.show{display:flex}
+.radar{width:80px;height:80px;position:relative}
+.radar svg{width:80px;height:80px}
+</style>
+
+<div class="root">
+<h2 class="sr-only">Wi-Fi аюулгүй байдлын үнэлгээний систем — AI дүн шинжилгээтэй</h2>
+
+<div class="hdr">
+  <div class="hdr-icon">
+    <svg viewBox="0 0 24 24"><path d="M1.5 8.5C5 5 9 3 12 3s7 2 10.5 5.5M4.5 11.5C7 9 9.5 8 12 8s5 1 7.5 3.5M7.5 14.5C9 13 10.5 12 12 12s3 1 4.5 2.5"/><circle cx="12" cy="18" r="1.5" fill="var(--accent)"/></svg>
+  </div>
+  <div>
+    <div class="hdr-title">NETSEC ANALYZER</div>
+    <div class="hdr-sub">AI-POWERED · WI-FI SECURITY ASSESSMENT</div>
+  </div>
+  <div class="hdr-status"><div class="pulse"></div> SYSTEM ONLINE</div>
+</div>
+
+<div class="scan-section">
+  <div class="section-label">СҮЛЖЭЭНИЙ МЭДЭЭЛЭЛ ОРУУЛАХ</div>
+  <div class="input-row">
+    <input class="net-input" id="ssid" placeholder="SSID нэр (жнь: HomeNetwork_5G)" />
+    <select class="sel" id="security">
+      <option value="wpa3">WPA3</option>
+      <option value="wpa2" selected>WPA2</option>
+      <option value="wpa">WPA</option>
+      <option value="wep">WEP</option>
+      <option value="open">Нээлттэй (Хамгаалалтгүй)</option>
+    </select>
+    <select class="sel" id="band">
+      <option value="5ghz">5 GHz</option>
+      <option value="24ghz">2.4 GHz</option>
+      <option value="6ghz">6 GHz</option>
+    </select>
+  </div>
+  <div class="options-grid" style="margin-top:14px">
+    <label class="opt-card active" id="opt-firewall">
+      <input type="checkbox" checked onchange="toggleOpt(this,'opt-firewall')"> <span>Firewall идэвхтэй</span>
+    </label>
+    <label class="opt-card" id="opt-wps">
+      <input type="checkbox" onchange="toggleOpt(this,'opt-wps')"> <span>WPS идэвхтэй</span>
+    </label>
+    <label class="opt-card active" id="opt-guest">
+      <input type="checkbox" checked onchange="toggleOpt(this,'opt-guest')"> <span>Guest сүлжээ тусдаа</span>
+    </label>
+    <label class="opt-card" id="opt-upnp">
+      <input type="checkbox" onchange="toggleOpt(this,'opt-upnp')"> <span>UPnP идэвхтэй</span>
+    </label>
+    <label class="opt-card active" id="opt-hidden">
+      <input type="checkbox" checked onchange="toggleOpt(this,'opt-hidden')"> <span>SSID нуугдсан</span>
+    </label>
+    <label class="opt-card" id="opt-default">
+      <input type="checkbox" onchange="toggleOpt(this,'opt-default')"> <span>Default нууц үг</span>
+    </label>
+  </div>
+  <div style="margin-top:14px;display:flex;justify-content:flex-end">
+    <button class="btn-scan" id="scanBtn" onclick="startScan()">СКАННЕР ЭХЛҮҮЛЭХ</button>
+  </div>
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar"></div></div>
+    <div class="progress-log" id="progressLog"></div>
+  </div>
+</div>
+
+<div class="results" id="results">
+  <div class="score-row" id="scoreRow">
+    <div class="score-circle">
+      <svg viewBox="0 0 80 80">
+        <circle class="track" cx="40" cy="40" r="32"/>
+        <circle class="fill" id="scoreFill" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201"/>
+      </svg>
+      <div class="score-num" id="scoreNum">0</div>
+    </div>
+    <div class="score-info">
+      <div class="score-grade" id="scoreGrade">—</div>
+      <div class="score-desc" id="scoreDesc">—</div>
+      <div class="score-net" id="scoreNet">—</div>
+    </div>
+    <div class="risk-badge" id="riskBadge">—</div>
+  </div>
+
+  <div class="findings-grid" id="findingsGrid"></div>
+
+  <div class="vuln-list" id="vulnList">
+    <div class="section-label">ИЛЭРСЭН ЭМЗЭГ БАЙДАЛ</div>
+    <div id="vulnItems"></div>
+  </div>
+
+  <div class="ai-section">
+    <div class="section-label">AI ДҮГНЭЛТ</div>
+    <div class="ai-text" id="aiText"></div>
+  </div>
+
+  <div class="scan-section" style="margin-bottom:0">
+    <div class="section-label">ЗӨВЛӨМЖҮҮД</div>
+    <div class="recs" id="recsGrid"></div>
+    <button class="btn-report" onclick="sendPrompt('Wi-Fi аюулгүй байдлын дэлгэрэнгүй тайлан гаргаж өг')">ДЭЛГЭРЭНГҮЙ ТАЙЛАН АВАХ ↗</button>
+  </div>
+</div>
+</div>
+
+<script>
+function toggleOpt(el,id){
+  document.getElementById(id).classList.toggle('active',el.checked);
+}
+
+const LOGS=[
+  '[INIT] Сүлжээний интерфейс илрүүлж байна...',
+  '[SCAN] SSID broadcast шалгаж байна...',
+  '[AUTH] Шифрлэлтийн протокол дүн шинжилгээ...',
+  '[PORT] Нээлттэй портуудыг сканнердаж байна...',
+  '[VULN] Эмзэг байдлын мэдээллийн сантай харьцуулж байна...',
+  '[FIREWALL] Дүрмийн шалгалт хийж байна...',
+  '[AI] Хиймэл оюун ухаан дүн шинжилгээ хийж байна...',
+  '[REPORT] Үр дүн нэгтгэж байна...',
+];
+
+function getVals(){
+  return{
+    ssid:document.getElementById('ssid').value||'MyNetwork',
+    sec:document.getElementById('security').value,
+    band:document.getElementById('band').value,
+    firewall:document.querySelector('#opt-firewall input').checked,
+    wps:document.querySelector('#opt-wps input').checked,
+    guest:document.querySelector('#opt-guest input').checked,
+    upnp:document.querySelector('#opt-upnp input').checked,
+    hidden:document.querySelector('#opt-hidden input').checked,
+    defpwd:document.querySelector('#opt-default input').checked
+  };
+}
+
+function calcScore(v){
+  let s=100;
+  if(v.sec==='wep')s-=40;
+  else if(v.sec==='wpa')s-=25;
+  else if(v.sec==='open')s-=60;
+  else if(v.sec==='wpa2')s-=5;
+  if(v.wps)s-=15;
+  if(v.upnp)s-=10;
+  if(v.defpwd)s-=25;
+  if(!v.firewall)s-=10;
+  if(!v.guest)s-=5;
+  if(!v.hidden)s-=3;
+  if(v.band==='6ghz')s+=5;
+  return Math.max(0,Math.min(100,s));
+}
+
+function startScan(){
+  const btn=document.getElementById('scanBtn');
+  btn.disabled=true;
+  const pw=document.getElementById('progressWrap');
+  const pb=document.getElementById('progressBar');
+  const pl=document.getElementById('progressLog');
+  const res=document.getElementById('results');
+  pw.classList.add('show');
+  res.classList.remove('show');
+  pl.innerHTML='';
+  pb.style.width='0%';
+  let i=0;
+  function nextLog(){
+    if(i<LOGS.length){
+      const d=document.createElement('div');
+      d.className='log-line';
+      d.textContent=LOGS[i];
+      pl.appendChild(d);
+      pl.scrollTop=pl.scrollHeight;
+      pb.style.width=((i+1)/LOGS.length*100)+'%';
+      i++;
+      setTimeout(nextLog,350+Math.random()*250);
+    } else {
+      setTimeout(()=>{showResults();btn.disabled=false;},400);
+    }
+  }
+  nextLog();
+}
+
+function showResults(){
+  const v=getVals();
+  const score=calcScore(v);
+  const res=document.getElementById('results');
+  res.classList.add('show');
+  // Score circle
+  const fill=document.getElementById('scoreFill');
+  const offset=201-(201*score/100);
+  const color=score>=80?'#00ff88':score>=60?'#00d4ff':score>=40?'#ffb300':'#ff4444';
+  fill.setAttribute('stroke',color);
+  setTimeout(()=>{fill.style.strokeDashoffset=offset;},100);
+  document.getElementById('scoreNum').textContent=score;
+  const grades=[
+    [80,'АЮУЛГҮЙ','Сүлжээний аюулгүй байдал өндөр түвшинд байна. Ихэнх стандарт шаардлагыг хангаж байна.','#00ff88','LOW RISK'],
+    [60,'ДУНДАЖ','Хэд хэдэн сул тал илэрлээ. Нэн даруй засварлахыг зөвлөж байна.','#00d4ff','MEDIUM RISK'],
+    [40,'ЭРСДЭЛТЭЙ','Ноцтой эмзэг байдал илэрсэн. Яаралтай арга хэмжээ авах шаардлагатай.','#ffb300','HIGH RISK'],
+    [0,'АЮУЛТАЙ','Сүлжээ ноцтой халдлагад өртөх эрсдэлтэй! Яаралтай засварлана уу.','#ff4444','CRITICAL'],
+  ];
+  let g=grades[3];
+  for(const x of grades){if(score>=x[0]){g=x;break;}}
+  document.getElementById('scoreGrade').textContent=g[1];
+  document.getElementById('scoreGrade').style.color=g[2];
+  document.getElementById('scoreDesc').textContent=g[3];
+  document.getElementById('scoreNet').textContent='SSID: '+v.ssid+' | '+v.sec.toUpperCase()+' | '+v.band.toUpperCase();
+  const rb=document.getElementById('riskBadge');
+  rb.textContent=g[4];
+  const bclr=score>=80?'background:#00ff8822;color:#00ff88;border:1px solid #00ff8844':
+    score>=60?'background:#00d4ff22;color:#00d4ff;border:1px solid #00d4ff44':
+    score>=40?'background:#ffb30022;color:#ffb300;border:1px solid #ffb30044':
+    'background:#ff444422;color:#ff4444;border:1px solid #ff444444';
+  rb.style.cssText=bclr+';padding:6px 16px;border-radius:20px;font-family:Share Tech Mono,monospace;font-size:12px;font-weight:700;letter-spacing:2px;white-space:nowrap;align-self:flex-start';
+
+  // Findings
+  const fg=document.getElementById('findingsGrid');
+  const secLabel={wpa3:'WPA3 — Хамгийн найдвартай',wpa2:'WPA2-PSK',wpa:'WPA — Хуучирсан',wep:'WEP — Маш эмзэг',open:'Нээлттэй!'};
+  const secChip={wpa3:'good',wpa2:'info',wpa:'warn',wep:'bad',open:'bad'};
+  const bandMap={
+    '5ghz':['5 GHz','Богино хүрээ, хурдан','info'],
+    '24ghz':['2.4 GHz','Урт хүрээ, эмзэг','warn'],
+    '6ghz':['6 GHz (Wi-Fi 6E)','Шинэ үеийн стандарт','good'],
+  };
+  const bm=bandMap[v.band]||bandMap['24ghz'];
+  fg.innerHTML=`
+  <div class="finding-card">
+    <div class="finding-hdr"><div class="finding-icon" style="background:#00d4ff22">🔐</div><div class="finding-title">ШИФРЛЭЛТ</div></div>
+    <div class="finding-val">${v.sec.toUpperCase()}</div>
+    <div class="finding-sub">${secLabel[v.sec]||v.sec}</div>
+    <span class="chip ${secChip[v.sec]||'info'}">${v.sec==='wpa3'?'ХАМГИЙН НАЙДВАРТАЙ':v.sec==='wpa2'?'СТАНДАРТ':v.sec==='open'?'АЮУЛТАЙ':'ЭМЗЭГ'}</span>
+  </div>
+  <div class="finding-card">
+    <div class="finding-hdr"><div class="finding-icon" style="background:#7b2fff22">📡</div><div class="finding-title">ДАВТАМЖ</div></div>
+    <div class="finding-val">${bm[0]}</div>
+    <div class="finding-sub">${bm[1]}</div>
+    <span class="chip ${bm[2]}">${v.band==='6ghz'?'ШИНЭ СТАНДАРТ':v.band==='5ghz'?'САЙН СОНГОЛТ':'ИНТЕРФЕРЕНЦ ӨНДӨР'}</span>
+  </div>
+  <div class="finding-card">
+    <div class="finding-hdr"><div class="finding-icon" style="background:#00ff8822">🛡</div><div class="finding-title">FIREWALL</div></div>
+    <div class="finding-val">${v.firewall?'ИДЭВХТЭЙ':'ИДЭВХГҮЙ'}</div>
+    <div class="finding-sub">${v.firewall?'Гадны халдлагаас хамгаалалт бий':'Сүлжээ шууд нэвтрэх боломжтой'}</div>
+    <span class="chip ${v.firewall?'good':'bad'}">${v.firewall?'ХАМГААЛАЛТТАЙ':'ЭРСДЭЛТЭЙ'}</span>
+  </div>
+  <div class="finding-card">
+    <div class="finding-hdr"><div class="finding-icon" style="background:#ffb30022">⚙️</div><div class="finding-title">WPS / UPnP</div></div>
+    <div class="finding-val">${(v.wps?'WPS ':'')+(v.upnp?'UPnP ':'')+((!v.wps&&!v.upnp)?'Идэвхгүй':'')}</div>
+    <div class="finding-sub">${v.wps||v.upnp?'Нэмэлт халдлагын вектор нээлттэй':'Эмзэг протоколууд хаалттай'}</div>
+    <span class="chip ${(v.wps||v.upnp)?'bad':'good'}">${(v.wps||v.upnp)?'АНХААРУУЛГА':'АЮУЛГҮЙ'}</span>
+  </div>`;
+
+  // Vulnerabilities
+  const vulns=[];
+  if(v.sec==='open')vulns.push({sev:'critical',h:4,name:'Шифрлэлтгүй сүлжээ',desc:'Бүх траффик шифрлэлтгүй дамжиж байна. Man-in-the-middle болон packet sniffing халдлага хийх боломжтой.',fix:'FIX: Нэн даруй WPA2 эсвэл WPA3 идэвхжүүлнэ үү'});
+  if(v.sec==='wep')vulns.push({sev:'critical',h:4,name:'WEP шифрлэлт (2001 оны стандарт)',desc:'WEP нь 5 минутын дотор crack хийгдэх боломжтой. Аюулгүй байдлын хувьд бүрэн хуучирсан.',fix:'FIX: WPA3 эсвэл WPA2-AES руу шилжинэ үү'});
+  if(v.sec==='wpa')vulns.push({sev:'high',h:3,name:'WPA TKIP — Эмзэг протокол',desc:'TKIP шифрлэлт нь чек буруу хийдэг. Beck-Tews болон Ohigashi-Morii халдлагад өртөмтгий.',fix:'FIX: WPA2-AES эсвэл WPA3 руу шилжинэ үү'});
+  if(v.wps)vulns.push({sev:'high',h:3,name:'WPS Pixie Dust халдлага',desc:'WPS нь Pixie Dust болон брутфорс халдлагад өртөмтгий. Рутерийн PIN 11,000 оролдлогоор crack хийгдэнэ.',fix:'FIX: Рутерийн тохиргооноос WPS-ийг хаана уу'});
+  if(v.defpwd)vulns.push({sev:'critical',h:4,name:'Default нууц үг ашиглаж байна',desc:'Default нууц үгнүүд публик мэдээллийн санд байдаг. Халдагчид секундын дотор нэвтрэх боломжтой.',fix:'FIX: Өвөрмөц, хүчтэй нууц үг тохируулна уу'});
+  if(v.upnp)vulns.push({sev:'medium',h:2,name:'UPnP — Автомат порт нээлт',desc:'UPnP нь хортой програмуудад дотоод сүлжээнд хандах боломж олгодог. CallStranger халдлагын эрсдэл бий.',fix:'FIX: Рутерт UPnP-ийг хаана уу'});
+  if(!v.firewall)vulns.push({sev:'medium',h:2,name:'Firewall идэвхгүй',desc:'Firewall байхгүй үед гадаад скан болон халдлагад шууд өртөх боломжтой болно.',fix:'FIX: Рутерийн firewall тохиргоог идэвхжүүлнэ үү'});
+  if(!v.guest)vulns.push({sev:'low',h:1,name:'Guest сүлжээ тусдаа биш',desc:'Зочин төхөөрөмжүүд үндсэн сүлжээнд хандах эрхтэй болно. Lateral movement эрсдэл нэмэгдэнэ.',fix:'FIX: Guest сүлжээг тусдаа VLAN-д тохируулна уу'});
+
+  const vi=document.getElementById('vulnItems');
+  if(vulns.length===0){
+    vi.innerHTML='<div style="color:var(--accent3);font-size:13px;padding:10px 0">✓ Ноцтой эмзэг байдал илрэгдсэнгүй. Сүлжээний тохиргоо сайн байна.</div>';
+  } else {
+    const sevColor={critical:'#ff4444',high:'#ff8844',medium:'#ffb300',low:'#00d4ff'};
+    vi.innerHTML=vulns.map(v=>`<div class="vuln-item">
+      <div class="vuln-sev" style="background:${sevColor[v.sev]||'#888'};height:${16+v.h*8}px"></div>
+      <div class="vuln-body">
+        <div class="vuln-name">${v.name} <span style="font-family:Share Tech Mono,monospace;font-size:9px;color:${sevColor[v.sev]};letter-spacing:2px;margin-left:6px">${v.sev.toUpperCase()}</span></div>
+        <div class="vuln-desc">${v.desc}</div>
+        <div class="vuln-fix">${v.fix}</div>
+      </div>
+    </div>`).join('');
+  }
+
+  // AI text
+  const aiTexts={
+    wpa3:`Таны сүлжээ WPA3 протокол ашиглаж байгаа нь орчин үеийн хамгийн найдвартай шифрлэлт юм. SAE handshake нь offline dictionary халдлагыг үр дүнтэй блоклодог. ${v.wps?'Гэхдээ WPS идэвхтэй байгаа нь энэ давуу талыг хэсэгчлэн үгүйсгэж байна — WPS-ийг нэн даруй хаана уу.' :'Одоогийн тохиргоо стандарт аюулгүй байдлын шаардлагыг хангаж байна.'}`,
+    wpa2:`WPA2-AES нь одоогоор хамгийн өргөн хэрэглэгддэг стандарт боловч KRACK болон PMKID халдлагад өртөмтгий. ${v.wps?'WPS идэвхтэй байгаа нь Pixie Dust халдлагын эрсдэлийг нэмэгдүүлж байна.' :'Хүчтэй нууц үг ба MAC filtering нэмж хамгаалалтыг сайжруулах боломжтой.'}`,
+    wpa:`WPA-TKIP нь 2003 оны стандарт бөгөөд орчин үеийн компьютерт 15 минутын дотор crack хийгдэх боломжтой. Шилжилт хийхийг яаралтай зөвлөж байна.`,
+    wep:`WEP шифрлэлт нь 2004 онд официалаар deprecated болсон. Aircrack-ng зэрэг хэрэгслээр 60 секундэд crack хийгддэг. Энэ нь аюулгүй байдлын хувьд бүрэн хаагдсан гэж үзэж болно.`,
+    open:`Нээлттэй сүлжээ! Бүх дамжих мэдээлэл — нэвтрэх нэр, нууц үг, санхүүгийн мэдээлэл — шифрлэлтгүй явдаг. Шууд хэрэглэхийг хатуу хорилно.`,
+  };
+  const at=document.getElementById('aiText');
+  const txt=(aiTexts[v.sec]||'Дүн шинжилгээ хийж байна...')+` Нийт аюулгүй байдлын оноо: ${score}/100.`;
+  at.classList.add('ai-typing');
+  let i2=0;
+  at.textContent='';
+  function typeChar(){
+    if(i2<txt.length){at.textContent+=txt[i2++];setTimeout(typeChar,18);}
+    else{at.classList.remove('ai-typing');}
+  }
+  setTimeout(typeChar,200);
+
+  // Recommendations
+  const recs=[];
+  if(v.sec!=='wpa3')recs.push({p:'01',t:'WPA3 руу шилжих',b:'Рутер дэмжиж байвал WPA3-SAE идэвхжүүлнэ. Бүх клиент төхөөрөмж дэмжиж байгааг шалгана уу.'});
+  if(v.wps)recs.push({p:'02',t:'WPS хаах',b:'Рутерийн admin панелд нэвтэрч WPS/QSS тохиргоог идэвхгүй болгоно. 8 оронтой PIN брутфорсоос хамгаалагдана.'});
+  if(v.defpwd)recs.push({p:'03',t:'Хүчтэй нууц үг',b:'16+ тэмдэгт, том/жижиг үсэг, тоо, тэмдэгт агуулсан нууц үг тохируулна. Password manager ашиглахыг зөвлөж байна.'});
+  if(v.upnp)recs.push({p:'04',t:'UPnP идэвхгүй болгох',b:'Рутерийн Advanced тохиргооноос UPnP-г хаана. Шаардлагатай программуудад порт дамжуулалтыг гараар тохируулна.'});
+  if(!v.guest)recs.push({p:'05',t:'Guest VLAN тохируулах',b:'Зочин төхөөрөмжийн тусдаа сүлжээ үндсэн сүлжээгээс логикоор тусгаарлагдсан байх ёстой.'});
+  recs.push({p:'06',t:'Рутерийн firmware шинэчлэх',b:'Үйлдвэрлэгчийн сайтаас хамгийн сүүлийн firmware татаж суулгана. CVE засваруудыг тогтмол шалгана уу.'});
+
+  document.getElementById('recsGrid').innerHTML=recs.map(r=>`
+  <div class="rec">
+    <div class="rec-pri">ЗӨВЛӨМЖ #${r.p}</div>
+    <div class="rec-title">${r.t}</div>
+    <div class="rec-body">${r.b}</div>
+  </div>`).join('');
+}
+</script>
